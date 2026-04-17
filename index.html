@@ -2,292 +2,1313 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>Combined Library Modules</title>
+<title>Libraries – Module 1: Sentence Builder</title>
 <style>
-    @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Fredoka+One&display=swap');
+  @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Fredoka+One&display=swap');
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
 
-    body {
-        background: #0d0d1a;
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        height: 100vh;
-        font-family: 'Nunito', sans-serif;
-        overflow: hidden;
-    }
+  body {
+    background: #0d0d1a;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    font-family: 'Nunito', sans-serif;
+    overflow: hidden;
+  }
 
-    /* --- MODULE 1 WRAPPER (1000x650) --- */
-    #m1-container, #m2-container {
-        position: relative;
-        width: 1000px;
-        height: 650px;
-        border-radius: 12px;
-        overflow: hidden;
-    }
+  /* ─── START OVERLAY ─── */
+  #start-overlay {
+    position: absolute;
+    width: 1000px;
+    height: 650px;
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+    z-index: 500;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    color: white;
+    border-radius: 12px;
+    border: 3px solid #e94560;
+  }
 
-    #m2-container { display: none; background: #000; }
+  #start-overlay h1 {
+    font-family: 'Fredoka One', cursive;
+    font-size: 2.8em;
+    color: #e94560;
+    text-shadow: 0 0 20px rgba(233,69,96,0.5);
+    margin-bottom: 8px;
+    letter-spacing: 1px;
+  }
 
-    /* --- MODULE 1 SPECIFIC CSS (Preserving Column Frames) --- */
-    #m1-game-container {
-        width: 100%; height: 100%;
-        background: url("bg_library_ext.png") center/cover no-repeat;
-        position: relative; border: 3px solid #e94560; display: none;
-    }
+  #start-overlay .subtitle {
+    font-size: 1.1em;
+    color: #a0c4ff;
+    margin-bottom: 6px;
+    font-weight: 600;
+  }
 
-    #m1-overlay {
-        position: absolute; inset: 0; z-index: 500;
-        background: linear-gradient(135deg, #1a1a2e 0%, #0f3460 100%);
-        display: flex; flex-direction: column; justify-content: center; align-items: center; color: white;
-    }
+  #start-overlay .module-tag {
+    background: rgba(233,69,96,0.2);
+    border: 1px solid #e94560;
+    color: #e94560;
+    padding: 4px 16px;
+    border-radius: 20px;
+    font-size: 0.85em;
+    font-weight: 700;
+    margin-bottom: 30px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
 
-    .m1-sprite { position: absolute; bottom: 0; height: 85%; display: none; z-index: 5; }
-    .m1-left { left: -50px; } .m1-right { right: -50px; }
+  #start-overlay .chars-preview {
+    display: flex;
+    gap: 40px;
+    margin-bottom: 30px;
+    align-items: flex-end;
+  }
 
-    #m1-dialogue-ui {
-        position: absolute; bottom: 0; width: 100%; height: 22%;
-        background: rgba(5,5,15,0.95); border-top: 3px solid #e94560;
-        padding: 20px 40px; z-index: 10;
-    }
+  #start-overlay .chars-preview img {
+    height: 180px;
+    filter: drop-shadow(0 0 12px rgba(233,69,96,0.4));
+  }
 
-    #m1-name-tag {
-        position: absolute; top: -18px; left: 40px;
-        background: #e94560; color: white; padding: 4px 25px;
-        border-radius: 6px; font-weight: 900;
-    }
+  #start-btn {
+    padding: 14px 50px;
+    font-size: 1.15em;
+    cursor: pointer;
+    background: #e94560;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-weight: 800;
+    font-family: 'Nunito', sans-serif;
+    letter-spacing: 1px;
+    transition: all 0.2s;
+    box-shadow: 0 4px 20px rgba(233,69,96,0.4);
+  }
+  #start-btn:hover { transform: scale(1.05); box-shadow: 0 6px 25px rgba(233,69,96,0.6); }
 
-    /* Column Styles for Sentence Builder */
-    #m1-act-panel {
-        position: absolute; top: 60px; left: 50%; transform: translateX(-50%);
-        width: 800px; background: white; border-radius: 15px; padding: 20px;
-        display: none; z-index: 100; color: black;
-    }
+  /* ─── VIDEO ─── */
+  #video-container {
+    position: absolute;
+    width: 1000px;
+    height: 650px;
+    background: #000;
+    z-index: 100;
+    display: none;
+    justify-content: center;
+    align-items: center;
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  video { width: 100%; height: 100%; object-fit: contain; }
+  #skip-btn {
+    position: absolute;
+    bottom: 20px;
+    right: 20px;
+    background: rgba(233,69,96,0.85);
+    color: white;
+    border: none;
+    padding: 10px 22px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 800;
+    font-family: 'Nunito', sans-serif;
+  }
 
-    .word-grid { display: flex; gap: 15px; margin-top: 15px; }
-    .c-col { flex: 1; background: #f8f9fa; border: 2px solid #dee2e6; border-radius: 10px; padding: 10px; }
-    .col-label { font-size: 0.75em; font-weight: 800; color: #adb5bd; text-transform: uppercase; margin-bottom: 8px; text-align: center; }
-    .word-btn { 
-        width: 100%; padding: 10px; margin-bottom: 8px; border: 2px solid #e9ecef;
-        background: white; border-radius: 8px; cursor: pointer; font-weight: 700;
-    }
-    .word-btn.selected { background: #e94560; color: white; border-color: #e94560; }
+  /* ─── GAME FRAME ─── */
+  #game-container {
+    width: 1000px;
+    height: 650px;
+    background: url("bg_library_ext.png") center/cover no-repeat, 
+                linear-gradient(180deg, #1a3a5c 0%, #0d1b2a 100%);
+    position: relative;
+    border: 3px solid #e94560;
+    border-radius: 12px;
+    overflow: hidden;
+    display: none;
+    cursor: pointer;
+    transition: background 0.5s ease;
+  }
 
-    /* --- MODULE 2 SPECIFIC CSS (Passage View) --- */
-    #m2-char { position: absolute; bottom: 120px; left: 50%; transform: translateX(-50%); height: 400px; z-index: 5; }
-    #m2-textbox { 
-        position: absolute; bottom: 0; width: 100%; background: rgba(0,0,0,0.85); 
-        padding: 25px; cursor: pointer; min-height: 120px; border-top: 3px solid #3498db; z-index: 10; 
-    }
-    #m2-exercise { 
-        position: absolute; inset: 0; background: #f4f4f4; color: black; 
-        display: none; padding: 30px; overflow: hidden; z-index: 20; 
-    }
-    .m2-flex { display: flex; gap: 20px; height: 90%; }
-    .m2-reading-scroll { 
-        flex: 1.5; background: white; padding: 20px; border-radius: 8px;
-        overflow-y: auto; height: 100%; border: 1px solid #ddd; line-height: 1.6;
-    }
-    .m2-input-area { flex: 1; overflow-y: auto; padding-right: 10px; }
-    .m2-input { width: 100%; margin-bottom: 10px; padding: 10px; border: 1px solid #ccc; border-radius: 4px; }
-    .correct { border: 2px solid #27ae60 !important; background: #eafaf1; }
-    .wrong { border: 2px solid #e74c3c !important; background: #fdedec; }
+  /* Chapter Progress Bar */
+  #progress-bar {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 32px;
+    background: rgba(5,5,15,0.9);
+    border-bottom: 2px solid #e94560;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    z-index: 200;
+  }
+
+  .prog-step {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.7em;
+    font-weight: 700;
+    color: #555;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  .prog-step.active { color: #e94560; }
+  .prog-step.done { color: #4caf50; }
+
+  .prog-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #333;
+  }
+  .prog-step.active .prog-dot { background: #e94560; box-shadow: 0 0 6px #e94560; }
+  .prog-step.done .prog-dot { background: #4caf50; }
+
+  .prog-line {
+    width: 40px;
+    height: 2px;
+    background: #333;
+  }
+  .prog-line.done { background: #4caf50; }
+
+  /* Stage for characters */
+  #stage {
+    width: 100%;
+    height: 74%;
+    position: absolute;
+    top: 32px;
+  }
+
+  .sprite {
+    height: 88%;
+    position: absolute;
+    bottom: 0;
+    display: none;
+    animation: charSlideIn 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+
+  .pos-left { left: -50px; }
+  .pos-right { right: -50px; }
+  .pos-left.dim { filter: brightness(0.5); }
+  .pos-right.dim { filter: brightness(0.5); }
+
+  @keyframes charSlideIn {
+    from { opacity: 0; transform: translateY(25px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ─── TEACH PANEL ─── */
+  #teach-panel {
+    position: absolute;
+    top: 52px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 580px;
+    background: rgba(255,255,255,0.97);
+    border-radius: 14px;
+    padding: 18px 20px;
+    display: none;
+    z-index: 50;
+    box-shadow: 0 6px 25px rgba(0,0,0,0.5);
+    border-top: 4px solid #e94560;
+    animation: panelPop 0.3s ease-out;
+  }
+
+  @keyframes panelPop {
+    from { opacity: 0; transform: translateX(-50%) scale(0.95); }
+    to   { opacity: 1; transform: translateX(-50%) scale(1); }
+  }
+
+  .panel-title {
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.1em;
+    color: #e94560;
+    margin-bottom: 12px;
+    text-align: center;
+    letter-spacing: 0.5px;
+  }
+
+  .col-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 10px;
+  }
+
+  .col-card {
+    border-radius: 10px;
+    padding: 10px 8px;
+    text-align: center;
+  }
+
+  .col-card h4 {
+    font-size: 0.75em;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+    padding-bottom: 6px;
+    border-bottom: 2px solid rgba(255,255,255,0.4);
+  }
+
+  .col-card ul {
+    list-style: none;
+    font-size: 0.78em;
+    font-weight: 600;
+    line-height: 1.8;
+    text-align: left;
+  }
+
+  .col1 { background: #e3f2fd; color: #1565c0; }
+  .col1 h4 { color: #1565c0; border-color: #90caf9; }
+  .col2 { background: #f3e5f5; color: #6a1b9a; }
+  .col2 h4 { color: #6a1b9a; border-color: #ce93d8; }
+  .col3 { background: #e8f5e9; color: #2e7d32; }
+  .col3 h4 { color: #2e7d32; border-color: #a5d6a7; }
+
+  .example-box {
+    margin-top: 12px;
+    background: #fff8e1;
+    border-left: 4px solid #f9a825;
+    border-radius: 6px;
+    padding: 8px 12px;
+    font-size: 0.85em;
+    font-weight: 700;
+    color: #333;
+  }
+
+  .example-box span { color: #e94560; }
+
+  /* ─── ACTIVITY PANEL (Exercise) ─── */
+  #activity-panel {
+    position: absolute;
+    top: 44px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 620px;
+    background: rgba(255,255,255,0.98);
+    border-radius: 14px;
+    padding: 18px 22px;
+    display: none;
+    z-index: 60;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.5);
+    border-top: 4px solid #f9a825;
+    animation: panelPop 0.3s ease-out;
+    cursor: default;
+  }
+
+  .activity-title {
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.05em;
+    color: #f9a825;
+    margin-bottom: 4px;
+    text-align: center;
+  }
+
+  .activity-sub {
+    text-align: center;
+    font-size: 0.75em;
+    color: #888;
+    margin-bottom: 14px;
+    font-weight: 600;
+  }
+
+  /* Sentence builder slots */
+  .builder-area {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 14px;
+    align-items: stretch;
+  }
+
+  .builder-col {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .builder-col h5 {
+    text-align: center;
+    font-size: 0.7em;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    padding: 4px;
+    border-radius: 6px;
+    margin-bottom: 2px;
+  }
+
+  .col-h1 { background: #e3f2fd; color: #1565c0; }
+  .col-h2 { background: #f3e5f5; color: #6a1b9a; }
+  .col-h3 { background: #e8f5e9; color: #2e7d32; }
+
+  .choice-btn {
+    padding: 7px 6px;
+    border-radius: 8px;
+    border: 2px solid transparent;
+    font-size: 0.75em;
+    font-weight: 700;
+    font-family: 'Nunito', sans-serif;
+    cursor: pointer;
+    transition: all 0.15s;
+    text-align: center;
+    line-height: 1.3;
+  }
+
+  .choice-btn.c1 { background: #e3f2fd; color: #1565c0; border-color: #90caf9; }
+  .choice-btn.c2 { background: #f3e5f5; color: #6a1b9a; border-color: #ce93d8; }
+  .choice-btn.c3 { background: #e8f5e9; color: #2e7d32; border-color: #a5d6a7; }
+
+  .choice-btn:hover { transform: scale(1.03); box-shadow: 0 3px 8px rgba(0,0,0,0.15); }
+  .choice-btn.selected { border-width: 3px; box-shadow: 0 3px 10px rgba(0,0,0,0.2); }
+  .choice-btn.sel1 { border-color: #1565c0; background: #bbdefb; }
+  .choice-btn.sel2 { border-color: #6a1b9a; background: #e1bee7; }
+  .choice-btn.sel3 { border-color: #2e7d32; background: #c8e6c9; }
+
+  /* Result sentence display */
+  .sentence-preview {
+    background: #f5f5f5;
+    border-radius: 8px;
+    padding: 10px 14px;
+    min-height: 38px;
+    font-size: 0.88em;
+    font-weight: 700;
+    color: #333;
+    border: 2px dashed #ccc;
+    text-align: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+    transition: all 0.2s;
+  }
+
+  .sentence-preview .s-part1 { color: #1565c0; }
+  .sentence-preview .s-part2 { color: #6a1b9a; }
+  .sentence-preview .s-part3 { color: #2e7d32; }
+
+  .activity-btns {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+  }
+
+  .act-btn {
+    padding: 9px 24px;
+    border-radius: 8px;
+    border: none;
+    font-size: 0.85em;
+    font-weight: 800;
+    font-family: 'Nunito', sans-serif;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  #check-btn { background: #e94560; color: white; }
+  #check-btn:hover { background: #c73652; }
+  #clear-btn { background: #eee; color: #555; }
+  #clear-btn:hover { background: #ddd; }
+  #next-q-btn { background: #4caf50; color: white; display: none; }
+  #next-q-btn:hover { background: #388e3c; }
+
+  /* Feedback */
+  #feedback-bar {
+    text-align: center;
+    font-size: 0.85em;
+    font-weight: 800;
+    padding: 6px;
+    border-radius: 8px;
+    margin-bottom: 8px;
+    display: none;
+  }
+  #feedback-bar.correct { background: #e8f5e9; color: #2e7d32; }
+  #feedback-bar.wrong   { background: #ffebee; color: #c62828; }
+
+  /* Score tracker */
+  #score-tracker {
+    position: absolute;
+    top: 38px;
+    right: 14px;
+    background: rgba(5,5,15,0.85);
+    border: 1px solid #e94560;
+    border-radius: 8px;
+    padding: 5px 12px;
+    color: white;
+    font-size: 0.78em;
+    font-weight: 800;
+    z-index: 150;
+    display: none;
+  }
+
+  #score-tracker span { color: #e94560; font-size: 1.1em; }
+
+  /* ─── DIALOGUE BOX ─── */
+  #dialogue-ui {
+    width: 100%;
+    height: 22%;
+    background: rgba(5,5,15,0.95);
+    border-top: 3px solid #e94560;
+    position: absolute;
+    bottom: 0;
+    padding: 18px 40px 14px;
+    box-sizing: border-box;
+  }
+
+  #name-tag {
+    background: #e94560;
+    color: white;
+    padding: 4px 28px;
+    border-radius: 6px;
+    position: absolute;
+    top: -18px;
+    left: 40px;
+    font-weight: 900;
+    font-size: 0.95em;
+    font-family: 'Fredoka One', cursive;
+    letter-spacing: 1px;
+    box-shadow: 0 2px 8px rgba(233,69,96,0.5);
+  }
+
+  #text-box {
+    color: white;
+    font-size: 1.2em;
+    line-height: 1.6;
+    font-weight: 600;
+  }
+
+  .cursor {
+    position: absolute;
+    bottom: 12px;
+    right: 24px;
+    width: 0; height: 0;
+    border-left: 9px solid transparent;
+    border-right: 9px solid transparent;
+    border-top: 13px solid #e94560;
+    animation: bounce 0.5s infinite alternate;
+    display: none;
+  }
+
+  @keyframes bounce {
+    from { transform: translateY(0); }
+    to   { transform: translateY(8px); }
+  }
+
+  /* Click hint */
+  #click-hint {
+    position: absolute;
+    bottom: 6px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 0.65em;
+    color: rgba(255,255,255,0.3);
+    font-weight: 600;
+    letter-spacing: 1px;
+  }
+
+  /* ─── SUCCESS SCREEN ─── */
+  #success-screen {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(5,5,15,0.97), rgba(15,52,96,0.97));
+    display: none;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    z-index: 300;
+    border-radius: 10px;
+    text-align: center;
+    color: white;
+    animation: fadeInScreen 0.5s ease;
+  }
+
+  @keyframes fadeInScreen {
+    from { opacity: 0; } to { opacity: 1; }
+  }
+
+  #success-screen h2 {
+    font-family: 'Fredoka One', cursive;
+    font-size: 2.8em;
+    color: #e94560;
+    margin-bottom: 8px;
+    text-shadow: 0 0 20px rgba(233,69,96,0.5);
+  }
+
+  #success-screen .final-score {
+    font-size: 1.3em;
+    font-weight: 800;
+    color: #f9a825;
+    margin-bottom: 20px;
+  }
+
+  #success-screen .review-list {
+    background: rgba(255,255,255,0.07);
+    border-radius: 10px;
+    padding: 14px 24px;
+    max-width: 520px;
+    margin-bottom: 24px;
+    text-align: left;
+    font-size: 0.82em;
+    font-weight: 600;
+    line-height: 2;
+    max-height: 200px;
+    overflow-y: auto;
+    border: 1px solid rgba(255,255,255,0.1);
+  }
+
+  #success-screen .review-list .r-correct { color: #81c784; }
+  #success-screen .review-list .r-wrong   { color: #e57373; }
+
+  #next-module-btn {
+    padding: 14px 44px;
+    background: #e94560;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 1.1em;
+    font-weight: 800;
+    font-family: 'Nunito', sans-serif;
+    cursor: pointer;
+    transition: all 0.2s;
+    box-shadow: 0 4px 18px rgba(233,69,96,0.4);
+  }
+  #next-module-btn:hover { transform: scale(1.05); }
+
+  /* Image gallery */
+  #gallery-panel {
+    position: absolute;
+    top: 44px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 580px;
+    background: rgba(5,5,15,0.95);
+    border-radius: 14px;
+    padding: 16px;
+    display: none;
+    z-index: 70;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.7);
+    border: 2px solid #e94560;
+    animation: panelPop 0.3s ease-out;
+    cursor: default;
+    text-align: center;
+  }
+
+  #gallery-panel h3 {
+    font-family: 'Fredoka One', cursive;
+    color: #e94560;
+    margin-bottom: 12px;
+    font-size: 1.1em;
+  }
+
+  .gallery-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  .gallery-item {
+    border-radius: 8px;
+    overflow: hidden;
+    border: 2px solid #333;
+    position: relative;
+    background: #1a1a2e;
+  }
+
+  .gallery-item img {
+    width: 100%;
+    height: 120px;
+    object-fit: cover;
+    display: block;
+  }
+
+  /* fallback for missing images */
+  .gallery-item .img-placeholder {
+    width: 100%;
+    height: 120px;
+    background: linear-gradient(135deg, #1a3a5c, #0f3460);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #a0c4ff;
+    font-size: 0.75em;
+    font-weight: 700;
+    text-align: center;
+    padding: 10px;
+  }
+
+  .gallery-caption {
+    background: rgba(0,0,0,0.7);
+    color: #fff;
+    font-size: 0.7em;
+    font-weight: 700;
+    padding: 4px 8px;
+    text-align: center;
+  }
+
+  #gallery-close-btn {
+    padding: 8px 28px;
+    background: #e94560;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    font-size: 0.85em;
+    font-weight: 800;
+    font-family: 'Nunito', sans-serif;
+    cursor: pointer;
+  }
+
 </style>
 </head>
 <body>
 
-    <div id="m1-container">
-        <div id="m1-overlay">
-            <h1 style="font-family:'Fredoka One'; font-size: 3em; color:#e94560;">MODULE 1</h1>
-            <p style="margin-bottom:20px; font-weight:bold;">Sentence Builder Activity</p>
-            <button onclick="startM1()" style="padding:15px 40px; background:#e94560; color:white; border:none; border-radius:8px; cursor:pointer; font-weight:900;">START MODULE 1</button>
-        </div>
+<!-- ─── START OVERLAY ─── -->
+<div id="start-overlay">
+  <div class="module-tag">Module 1 · Activity 1</div>
+  <h1>📚 Libraries in Your Area</h1>
+  <p class="subtitle">Sentence Building – The National Library of Indonesia</p>
+  <div class="chars-preview">
+    <img src="char_rice_pose3.png" alt="Lena" onerror="this.style.display='none'">
+    <img src="char_taro_pose3.png" alt="Taro" onerror="this.style.display='none'">
+  </div>
+  <button id="start-btn" onclick="initSequence()">▶ START LESSON</button>
+</div>
 
-        <div id="m1-game-container" onclick="handleM1Dialogue()">
-            <img id="m1-lena" class="m1-sprite m1-left" src="char_rice_pose4.png">
-            <img id="m1-taro" class="m1-sprite m1-right" src="char_taro_pose4.png">
-            
-            <div id="m1-act-panel" onclick="event.stopPropagation()">
-                <div id="m1-preview" style="background:#f1f3f5; padding:15px; border-radius:8px; text-align:center; font-weight:800; font-size:1.2em;">Click words below...</div>
-                <div class="word-grid">
-                    <div class="c-col"><div class="col-label">Subject</div><div id="col1"></div></div>
-                    <div class="c-col"><div class="col-label">Verb</div><div id="col2"></div></div>
-                    <div class="c-col"><div class="col-label">Object</div><div id="col3"></div></div>
-                </div>
-                <button onclick="checkM1()" style="margin-top:15px; width:100%; padding:12px; background:#e94560; color:white; border:none; border-radius:8px; font-weight:800; cursor:pointer;">CHECK SENTENCE</button>
-                <p id="m1-feedback" style="text-align:center; margin-top:10px; font-weight:bold;"></p>
-            </div>
+<!-- ─── VIDEO ─── -->
+<div id="video-container">
+  <video id="introVideo">
+    <source src="videoA.mp4" type="video/mp4">
+  </video>
+  <button id="skip-btn" onclick="startPresentation()">Skip ▶</button>
+</div>
 
-            <div id="m1-dialogue-ui">
-                <div id="m1-name-tag">System</div>
-                <div id="m1-text" style="color:white; font-size:1.1em;">Click to continue...</div>
-            </div>
-        </div>
+<!-- ─── BGM ─── -->
+<audio id="bgMusic" loop>
+  <source src="castle.mp3" type="audio/mpeg">
+</audio>
 
-        <div id="m1-success" style="position:absolute; inset:0; background:#1a1a2e; display:none; flex-direction:column; justify-content:center; align-items:center; z-index:600; color:white;">
-            <h1 style="color:#e94560;">Activity Complete!</h1>
-            <button onclick="goToModule2()" style="margin-top:20px; padding:15px 40px; background:#e94560; color:white; border:none; border-radius:8px; cursor:pointer; font-weight:900;">NEXT MODULE →</button>
-        </div>
+<!-- ─── GAME ─── -->
+<div id="game-container" onclick="handleInput()">
+
+  <!-- Progress -->
+  <div id="progress-bar">
+    <div class="prog-step active" id="prog1">
+      <div class="prog-dot"></div> Warm-Up
+    </div>
+    <div class="prog-line" id="pline1"></div>
+    <div class="prog-step" id="prog2">
+      <div class="prog-dot"></div> Learn
+    </div>
+    <div class="prog-line" id="pline2"></div>
+    <div class="prog-step" id="prog3">
+      <div class="prog-dot"></div> Try It
+    </div>
+    <div class="prog-line" id="pline3"></div>
+    <div class="prog-step" id="prog4">
+      <div class="prog-dot"></div> Practice
+    </div>
+  </div>
+
+  <!-- Score -->
+  <div id="score-tracker">Score: <span id="score-val">0</span> / <span id="total-val">6</span></div>
+
+  <!-- Stage -->
+  <div id="stage">
+    <img id="lena" class="sprite pos-left" src="" alt="Lena">
+    <img id="taro" class="sprite pos-right" src="" alt="Taro">
+  </div>
+
+  <!-- Teach Panel -->
+  <div id="teach-panel"></div>
+
+  <!-- Gallery Panel -->
+  <div id="gallery-panel">
+    <h3>📷 Libraries in Indonesia</h3>
+    <div class="gallery-grid">
+      <div class="gallery-item">
+        <img src="lib_national_ext.jpg" alt="National Library exterior"
+             onerror="this.outerHTML='<div class=\'img-placeholder\'>🏛️ National Library of Indonesia – Exterior<br>Jalan Medan Merdeka Selatan</div>'">
+        <div class="gallery-caption">National Library – Exterior</div>
+      </div>
+      <div class="gallery-item">
+        <img src="lib_national_int.jpg" alt="National Library interior"
+             onerror="this.outerHTML='<div class=\'img-placeholder\'>📚 National Library – Interior<br>24 Floors · 2.6 Million Books</div>'">
+        <div class="gallery-caption">National Library – Inside</div>
+      </div>
+      <div class="gallery-item">
+        <img src="lib_jakarta_ext.jpg" alt="Jakarta Public Library"
+             onerror="this.outerHTML='<div class=\'img-placeholder\'>🌆 Jakarta Public Library<br>Taman Ismail Marzuki</div>'">
+        <div class="gallery-caption">Jakarta Public Library</div>
+      </div>
+      <div class="gallery-item">
+        <img src="lib_school.jpg" alt="School library"
+             onerror="this.outerHTML='<div class=\'img-placeholder\'>🏫 School Library<br>Our Reading Space</div>'">
+        <div class="gallery-caption">School Library</div>
+      </div>
+    </div>
+    <button id="gallery-close-btn" onclick="closeGallery()">Close ✕</button>
+  </div>
+
+  <!-- Activity Panel -->
+  <div id="activity-panel" onclick="event.stopPropagation()">
+    <div class="activity-title">🔨 Build a Sentence!</div>
+    <div class="activity-sub" id="q-counter">Question 1 of 6 – Pick one from each column</div>
+
+    <div id="feedback-bar"></div>
+
+    <div class="builder-area">
+      <div class="builder-col" id="col1-btns">
+        <h5 class="col-h1">Column 1 · Subject</h5>
+      </div>
+      <div class="builder-col" id="col2-btns">
+        <h5 class="col-h2">Column 2 · Verb</h5>
+      </div>
+      <div class="builder-col" id="col3-btns">
+        <h5 class="col-h3">Column 3 · Complement</h5>
+      </div>
     </div>
 
-    <div id="m2-container">
-        <img id="m2-bg" src="library_bg.jpg" style="position:absolute; width:100%; height:100%; object-fit:cover; z-index:1;">
-        <img id="m2-char" src="char_taro_pose4.png">
-        
-        <div id="m2-textbox" onclick="handleM2Dialogue()">
-            <div id="m2-name" style="font-weight:bold; color: #ffd700; margin-bottom:5px;">Taro</div>
-            <div id="m2-text" style="color:white;">Welcome to Module 2. Let's practice reading!</div>
-        </div>
-
-        <div id="m2-exercise">
-            <h2 id="m2-title" style="margin-bottom:10px;">Reading Activity</h2>
-            <div class="m2-flex">
-                <div class="m2-reading-scroll" id="m2-passage">
-                    </div>
-                <div class="m2-input-area">
-                    <input id="in1" class="m2-input" placeholder="Name of Library">
-                    <input id="in2" class="m2-input" placeholder="Location">
-                    <input id="in3" class="m2-input" placeholder="Size">
-                    <input id="in4" class="m2-input" placeholder="Collections">
-                    <input id="in5" class="m2-input" placeholder="Facilities">
-                    <input id="in6" class="m2-input" placeholder="Opening Hours">
-                    <input id="in7" class="m2-input" placeholder="Cost">
-                    <button onclick="checkM2()" style="width:100%; padding:12px; background:#3498db; color:white; border:none; border-radius:8px; cursor:pointer; font-weight:800;">SUBMIT ANSWERS</button>
-                    <p id="m2-score" style="margin-top:10px; font-weight:bold;"></p>
-                </div>
-            </div>
-        </div>
+    <div class="sentence-preview" id="sentence-preview">
+      <span style="color:#aaa; font-style:italic; font-weight:600">Your sentence will appear here...</span>
     </div>
 
-    <audio id="bgm" src="castle.mp3" loop></audio>
+    <div class="activity-btns">
+      <button class="act-btn" id="clear-btn" onclick="clearSelection()">✕ Clear</button>
+      <button class="act-btn" id="check-btn" onclick="checkAnswer()">✓ Check</button>
+      <button class="act-btn" id="next-q-btn" onclick="nextQuestion()">Next →</button>
+    </div>
+  </div>
+
+  <!-- Dialogue -->
+  <div id="dialogue-ui">
+    <div id="name-tag">System</div>
+    <div id="text-box">Click to begin...</div>
+    <div class="cursor" id="cursor"></div>
+    <div id="click-hint">CLICK OR PRESS SPACE / ENTER</div>
+  </div>
+
+</div>
+
+<!-- Success Screen -->
+<div id="success-screen">
+  <h2>🎉 Well Done!</h2>
+  <div class="final-score" id="final-score-text"></div>
+  <div class="review-list" id="review-list"></div>
+  </div>
+
 
 <script>
-/* --- DATA --- */
-const m1Questions = [
-    { c1:["The National Library"], c2:["is located"], c3:["in Jakarta"], ans:[0,0,0] },
-    { c1:["The building"], c2:["has"], c3:["24 floors"], ans:[0,0,0] }
+// ─── STATE ───
+let sceneIndex = -1;
+let typing = false;
+let typeTimer;
+let score = 0;
+let currentQ = 0;
+let sel = { c1: null, c2: null, c3: null };
+let answersLog = [];
+
+// DOM refs
+const gameContainer  = document.getElementById("game-container");
+const textBox        = document.getElementById("text-box");
+const nameTag        = document.getElementById("name-tag");
+const cursorEl       = document.getElementById("cursor");
+const panel          = document.getElementById("teach-panel");
+const actPanel       = document.getElementById("activity-panel");
+const galleryPanel   = document.getElementById("gallery-panel");
+const bgm            = document.getElementById("bgMusic");
+const lenaEl         = document.getElementById("lena");
+const taroEl         = document.getElementById("taro");
+const introVideo     = document.getElementById("introVideo");
+const scoreTracker   = document.getElementById("score-tracker");
+
+// ─── QUESTIONS ───
+const questions = [
+  {
+    c1: ["The National Library of Indonesia"],
+    c2: ["is located"],
+    c3: ["on Jalan Medan Merdeka Selatan", "in front of the teacher's room"],
+    correct: [0, 0, 0],
+    explanation: "The National Library of Indonesia IS LOCATED on Jalan Medan Merdeka Selatan. ✔"
+  },
+  {
+    c1: ["The National Library of Indonesia"],
+    c2: ["holds"],
+    c3: ["more than two million books", "a discussion room", "a kids' zone"],
+    correct: [0, 0, 0],  // any c3 works with holds
+    explanation: "Great! 'Holds' goes with collections and facilities – like books, rooms, or zones. ✔"
+  },
+  {
+    c1: ["The National Library of Indonesia", "The Jakarta Public Library"],
+    c2: ["is open"],
+    c3: ["for everyone", "from Monday to Friday", "from 9:00 a.m. to 5:00 p.m."],
+    correct: [null, 0, null], // any c1, c2=is open, any c3 about time/audience
+    explanation: "A library 'is open' for people or during certain hours. ✔"
+  },
+  {
+    c1: ["The Jakarta Public Library"],
+    c2: ["is located"],
+    c3: ["in Taman Ismail Marzuki", "on Jalan Medan Merdeka Selatan"],
+    correct: [0, 0, 0],
+    explanation: "The Jakarta Public Library IS LOCATED in Taman Ismail Marzuki. ✔"
+  },
+  {
+    c1: ["Our school library"],
+    c2: ["is closed", "is open"],
+    c3: ["on Saturday", "on Sunday", "from Monday to Friday", "everyday"],
+    correct: [0, null, null],
+    explanation: "School libraries can be open or closed on specific days. ✔"
+  },
+  {
+    c1: ["The National Library of Indonesia", "The Jakarta Public Library", "Our school library"],
+    c2: ["has"],
+    c3: ["a discussion room", "a kids' zone", "a service for people with special needs", "hundreds of books"],
+    correct: [null, 0, null],
+    explanation: "'Has' works with facilities and features a library possesses. ✔"
+  }
 ];
 
-const m2Data = {
-    title: "National Library of Indonesia",
-    text: "The National Library of Indonesia is located on Jalan Medan Merdeka Selatan, Jakarta. The building is 126 meters tall and has 24 floors. People say that it is the tallest library in the world. This library holds more than 2.6 million books. The collection includes ancient texts, historic photos and maps. In the entrance hall, a giant bookshelf welcomes visitors. The library has many good facilities and services. There are special zones for kids and elderly people. Discussion rooms, a mini theater and Wi-Fi connection are available for visitors to use and enjoy. On every floor, friendly library staff members are ready to help. In addition, there are services for visitors with special needs. The National Library is open for everyone from Monday to Friday from 8:00 a.m. to 4:00 p.m. The best part of this library is: Membership is free!",
-    keys: ["national library", "jakarta", "24", "texts", "wifi", "8", "free"]
+// Valid combos per question (flexible logic)
+const validCombos = [
+  // Q0: NatLib + is located + specific location
+  (c1,c2,c3) => c2===0 && c3===0,
+  // Q1: NatLib + holds + any collection item
+  (c1,c2,c3) => c2===0 && c3>=0,
+  // Q2: any library + is open + time/audience
+  (c1,c2,c3) => c2===0 && c3>=0,
+  // Q3: Jakarta + is located + Taman
+  (c1,c2,c3) => c1===0 && c2===0 && c3===0,
+  // Q4: school + any verb + day
+  (c1,c2,c3) => c1===0 && c3>=0,
+  // Q5: any lib + has + any facility
+  (c1,c2,c3) => c2===0 && c3>=0
+];
+
+// ─── SCRIPT ───
+const script = [
+  // WARM-UP
+  { bg: "bg_library_ext.png", section: 1 },
+  { c:"lena", img:"char_rice_pose4.png",  t:"Hey everyone! Welcome to today's lesson." },
+  { c:"taro", img:"char_taro_pose4.png",  t:"Yo! Glad you made it. You look ready — at least most of you do, haha!" },
+  { c:"lena", img:"char_rice_pose4.png",  t:"Today we're talking about libraries. Have you ever been to one?" },
+  { c:"taro", img:"char_taro_pose3.png",  t:"I went to the National Library once. It's HUGE. Like, seriously — 24 floors!" },
+  { c:"lena", img:"char_rice_pose3.png",  t:"Same! Let's take a quick look at some of them." },
+  { action:"gallery" },
+  { c:"lena", img:"char_rice_pose4.png",  t:"So — have you ever visited the National Library of Indonesia?" },
+  { c:"taro", img:"char_taro_pose4.png",  t:"And hey, when was the last time you went to a library? What did you do there?" },
+  { c:"lena", img:"char_rice_pose_study.png", t:"Take a moment and think. Share your answer with your partner!" },
+  // LEARN
+  { section: 2 },
+  { c:"lena", img:"char_rice_pose_study.png", t:"Alright! Let's get into the lesson. We're going to build sentences about libraries." },
+  { c:"taro", img:"char_taro_study.png",  t:"Sentences? That sounds... okay. Wait — are we doing grammar?" },
+  { c:"lena", img:"char_rice_pose_aha.png", t:"Kind of! But don't worry, it's easier than you think. Watch." },
+  { action:"showColumns" },
+  { c:"lena", img:"char_rice_pose_study.png", t:"A sentence has 3 parts — Subject, Verb, and Complement." },
+  { c:"taro", img:"char_taro_study.png",  t:"Oh! So like... who does something, and what happens. Got it." },
+  { c:"lena", img:"char_rice_pose3.png",  t:"Exactly! Let me show you an example." },
+  { action:"showExample" },
+  { c:"lena", img:"char_rice_pose_aha.png", t:"See? 'The National Library of Indonesia' + 'is located' + 'on Jalan Medan Merdeka Selatan'." },
+  { c:"taro", img:"char_taro_pose3.png",  t:"Oh that's actually pretty neat! So we just pick one from each column?" },
+  { c:"lena", img:"char_rice_pose3.png",  t:"Right! But — not every combination makes sense. You have to think about the meaning." },
+  { c:"taro", img:"char_taro_aha.png",    t:"Like... a library can't 'is open' a discussion room. That'd be weird, haha." },
+  { c:"lena", img:"char_rice_pose_aha.png", t:"Ha! Exactly. Good example, Taro." },
+  { action:"hide" },
+  // TRY IT
+  { section: 3 },
+  { c:"taro", img:"char_taro_study.png",  t:"Okay, let me try first! I'll show everyone how it's done!" },
+  { c:"lena", img:"char_rice_pose_study.png", t:"Alright. Try this: use 'The Jakarta Public Library' — where is it located?" },
+  { c:"taro", img:"char_taro_pose4.png",  t:"Uhh... 'The Jakarta Public Library... is located... in Taman Ismail Marzuki!' Yes!!" },
+  { c:"lena", img:"char_rice_pose_success.png", t:"Perfect! That's exactly right. The Jakarta Public Library is located in Taman Ismail Marzuki." },
+  { c:"taro", img:"char_taro_pose3.png",  t:"See? I'm basically a genius." },
+  { c:"lena", img:"char_rice_pose3.png",  t:"...Let's not get ahead of ourselves. Your turn now everyone!" },
+  // PRACTICE
+  { section: 4 },
+  { action:"startActivity" }
+];
+
+// ─── INIT ───
+function initSequence() {
+  document.getElementById("start-overlay").style.display = "none";
+  const vc = document.getElementById("video-container");
+  vc.style.display = "flex";
+  introVideo.play().catch(() => startPresentation());
+}
+
+introVideo.onended = () => startPresentation();
+
+function startPresentation() {
+  introVideo.pause();
+  document.getElementById("video-container").style.display = "none";
+  gameContainer.style.display = "block";
+  handleInput();
+}
+
+// ─── BACKGROUND & SECTION HELPERS ───
+function setBg(url) {
+  gameContainer.style.background = `url("${url}") center/cover no-repeat`;
+}
+
+function setSection(n) {
+  for (let i = 1; i <= 4; i++) {
+    const el = document.getElementById("prog" + i);
+    const ln = document.getElementById("pline" + i);
+    el.className = "prog-step" + (i < n ? " done" : i === n ? " active" : "");
+    if (ln) ln.className = "prog-line" + (i < n ? " done" : "");
+  }
+}
+
+// ─── SHOW CHARACTERS ───
+function showChar(who, imgSrc, active) {
+  lenaEl.style.display = "none";
+  taroEl.style.display = "none";
+
+  if (who === "lena") {
+    lenaEl.src = imgSrc;
+    lenaEl.style.display = "block";
+    lenaEl.style.animation = "none";
+    lenaEl.offsetHeight; // reflow
+    lenaEl.style.animation = "charSlideIn 0.35s cubic-bezier(0.22,1,0.36,1) forwards";
+  } else {
+    taroEl.src = imgSrc;
+    taroEl.style.display = "block";
+    taroEl.style.animation = "none";
+    taroEl.offsetHeight;
+    taroEl.style.animation = "charSlideIn 0.35s cubic-bezier(0.22,1,0.36,1) forwards";
+  }
+}
+
+// ─── TYPEWRITER ───
+function typeText(txt, idx = 0) {
+  typing = true;
+  cursorEl.style.display = "none";
+  if (idx < txt.length) {
+    textBox.innerHTML += txt[idx];
+    typeTimer = setTimeout(() => typeText(txt, idx + 1), 22);
+  } else {
+    typing = false;
+    cursorEl.style.display = "block";
+  }
+}
+
+// ─── PANELS ───
+function showColumnsPanel() {
+  panel.style.display = "block";
+  panel.innerHTML = `
+    <div class="panel-title">📋 How to Build a Sentence</div>
+    <div class="col-grid">
+      <div class="col-card col1">
+        <h4>Column 1 · Subject</h4>
+        <ul>
+          <li>The National Library<br>of Indonesia</li>
+          <li>The Jakarta<br>Public Library</li>
+          <li>Our school library</li>
+        </ul>
+      </div>
+      <div class="col-card col2">
+        <h4>Column 2 · Verb</h4>
+        <ul>
+          <li>is located</li>
+          <li>is open</li>
+          <li>is closed</li>
+          <li>holds</li>
+          <li>has</li>
+        </ul>
+      </div>
+      <div class="col-card col3">
+        <h4>Column 3 · Complement</h4>
+        <ul>
+          <li>in Taman Ismail Marzuki</li>
+          <li>for everyone / for students</li>
+          <li>from Monday to Friday</li>
+          <li>more than two million books</li>
+          <li>a discussion room / a kids' zone</li>
+          <li>on Saturday / on Sunday</li>
+        </ul>
+      </div>
+    </div>`;
+}
+
+function showExamplePanel() {
+  panel.style.display = "block";
+  panel.innerHTML = `
+    <div class="panel-title">💡 Example Sentence</div>
+    <div class="col-grid">
+      <div class="col-card col1">
+        <h4>Subject</h4>
+        <ul><li><b>The National Library of Indonesia</b></li></ul>
+      </div>
+      <div class="col-card col2">
+        <h4>Verb</h4>
+        <ul><li><b>is located</b></li></ul>
+      </div>
+      <div class="col-card col3">
+        <h4>Complement</h4>
+        <ul><li><b>on Jalan Medan Merdeka Selatan</b></li></ul>
+      </div>
+    </div>
+    <div class="example-box">
+      ✏️ <span>The National Library of Indonesia</span> is located on Jalan Medan Merdeka Selatan.
+    </div>`;
+}
+
+function hidePanel() {
+  panel.style.display = "none";
+}
+
+function showGallery() {
+  galleryPanel.style.display = "block";
+  gameContainer.onclick = null; // pause click-to-advance while gallery open
+}
+
+function closeGallery() {
+  galleryPanel.style.display = "none";
+  gameContainer.onclick = handleInput;
+  handleInput(); // continue script
+}
+
+// ─── MAIN HANDLER ───
+function handleInput() {
+  if (bgm.paused) bgm.play().catch(() => {});
+
+  // If gallery is open, don't advance
+  if (galleryPanel.style.display === "block") return;
+
+  // If typing, skip to end
+  if (typing) {
+    clearTimeout(typeTimer);
+    typing = false;
+    cursorEl.style.display = "block";
+    return;
+  }
+
+  sceneIndex++;
+  const line = script[sceneIndex];
+  if (!line) return;
+
+  // Handle actions
+  if (line.bg)       { setBg(line.bg); handleInput(); return; }
+  if (line.section)  { setSection(line.section); handleInput(); return; }
+
+  if (line.action === "gallery")       { showGallery(); return; }
+  if (line.action === "showColumns")   { showColumnsPanel(); handleInput(); return; }
+  if (line.action === "showExample")   { showExamplePanel(); handleInput(); return; }
+  if (line.action === "hide")          { hidePanel(); handleInput(); return; }
+  if (line.action === "startActivity") { startActivity(); return; }
+
+  // Dialogue line
+  cursorEl.style.display = "none";
+  textBox.innerHTML = "";
+  nameTag.textContent = line.c === "lena" ? "Lena" : "Taro";
+  showChar(line.c, line.img);
+  typeText(line.t);
+}
+
+// ─── ACTIVITY ───
+function startActivity() {
+  // hide dialogue, show activity panel
+  document.getElementById("dialogue-ui").style.display = "none";
+  scoreTracker.style.display = "block";
+  actPanel.style.display = "block";
+  lenaEl.style.display = "block";
+  lenaEl.src = "char_rice_pose_study.png";
+  taroEl.style.display = "block";
+  taroEl.src = "char_taro_study.png";
+  currentQ = 0;
+  score = 0;
+  answersLog = [];
+  loadQuestion();
+}
+
+function loadQuestion() {
+  const q = questions[currentQ];
+  sel = { c1: null, c2: null, c3: null };
+
+  document.getElementById("q-counter").textContent =
+    `Question ${currentQ + 1} of ${questions.length} — Pick one from each column`;
+  document.getElementById("feedback-bar").style.display = "none";
+  document.getElementById("next-q-btn").style.display = "none";
+  document.getElementById("check-btn").style.display = "inline-block";
+  document.getElementById("clear-btn").style.display = "inline-block";
+  document.getElementById("score-val").textContent = score;
+  document.getElementById("total-val").textContent = questions.length;
+
+  updatePreview();
+
+  // Build column buttons
+  buildColBtns("col1-btns", q.c1, "c1", "c1", "sel1");
+  buildColBtns("col2-btns", q.c2, "c2", "c2", "sel2");
+  buildColBtns("col3-btns", q.c3, "c3", "c3", "sel3");
+}
+
+function buildColBtns(containerId, items, selKey, colorClass, selClass) {
+  const container = document.getElementById(containerId);
+  const header = container.querySelector("h5");
+  container.innerHTML = "";
+  container.appendChild(header);
+  items.forEach((txt, idx) => {
+    const btn = document.createElement("button");
+    btn.className = `choice-btn ${colorClass}`;
+    btn.textContent = txt;
+    btn.onclick = () => selectOption(selKey, idx, colorClass, selClass, containerId);
+    container.appendChild(btn);
+  });
+}
+
+function selectOption(selKey, idx, colorClass, selClass, containerId) {
+  sel[selKey] = idx;
+  const container = document.getElementById(containerId);
+  container.querySelectorAll(".choice-btn").forEach((b, i) => {
+    b.className = `choice-btn ${colorClass}` + (i === idx ? ` selected ${selClass}` : "");
+  });
+  updatePreview();
+}
+
+function updatePreview() {
+  const q = questions[currentQ];
+  const preview = document.getElementById("sentence-preview");
+  const p1 = sel.c1 !== null ? q.c1[sel.c1] : null;
+  const p2 = sel.c2 !== null ? q.c2[sel.c2] : null;
+  const p3 = sel.c3 !== null ? q.c3[sel.c3] : null;
+
+  if (!p1 && !p2 && !p3) {
+    preview.innerHTML = `<span style="color:#aaa;font-style:italic;font-weight:600">Your sentence will appear here...</span>`;
+  } else {
+    let html = "";
+    if (p1) html += `<span class="s-part1">${p1}</span>`;
+    if (p2) html += `<span class="s-part2"> ${p2}</span>`;
+    if (p3) html += `<span class="s-part3"> ${p3}.</span>`;
+    preview.innerHTML = html;
+  }
+}
+
+function checkAnswer() {
+  if (sel.c1 === null || sel.c2 === null || sel.c3 === null) {
+    showFeedback("⚠️ Pick one option from each column first!", "wrong");
+    return;
+  }
+
+  const q = questions[currentQ];
+  const isCorrect = validCombos[currentQ](sel.c1, sel.c2, sel.c3);
+  const sentenceText = `${q.c1[sel.c1]} ${q.c2[sel.c2]} ${q.c3[sel.c3]}.`;
+
+  if (isCorrect) {
+    score++;
+    showFeedback(`✅ Correct! ${q.explanation}`, "correct");
+    lenaEl.src = "char_rice_pose_success.png";
+    taroEl.src = "char_taro_pose3.png";
+  } else {
+    showFeedback(`❌ Not quite. ${q.explanation}`, "wrong");
+    lenaEl.src = "char_rice_pose_disappointment.png";
+    taroEl.src = "char_taro_disappointment.png";
+  }
+
+  answersLog.push({ sentence: sentenceText, correct: isCorrect });
+  document.getElementById("score-val").textContent = score;
+  document.getElementById("check-btn").style.display = "none";
+  document.getElementById("clear-btn").style.display = "none";
+  document.getElementById("next-q-btn").style.display = "inline-block";
+
+  // Disable all buttons
+  document.querySelectorAll(".choice-btn").forEach(b => b.style.pointerEvents = "none");
+}
+
+function showFeedback(msg, type) {
+  const fb = document.getElementById("feedback-bar");
+  fb.textContent = msg;
+  fb.className = type;
+  fb.style.display = "block";
+}
+
+function clearSelection() {
+  sel = { c1: null, c2: null, c3: null };
+  loadQuestion();
+}
+
+function nextQuestion() {
+  currentQ++;
+  lenaEl.src = "char_rice_pose_study.png";
+  taroEl.src = "char_taro_study.png";
+  if (currentQ >= questions.length) {
+    showSuccess();
+  } else {
+    loadQuestion();
+  }
+}
+
+
+function showSuccess() {
+  // Hide game elements
+  actPanel.style.display = "none";
+  scoreTracker.style.display = "none";
+  document.getElementById("dialogue-ui").style.display = "none";
+
+  const ss = document.getElementById("success-screen");
+  
+  // Set the score text
+  document.getElementById("final-score-text").textContent =
+    `You got ${score} out of ${questions.length} correct! ${score >= 5 ? "🌟 Excellent!" : score >= 3 ? "👍 Good job!" : "Keep practicing!"}`;
+
+  // Set the review list
+  const rl = document.getElementById("review-list");
+  rl.innerHTML = answersLog.map((a, i) =>
+    `<div class="${a.correct ? 'r-correct' : 'r-wrong'}">
+      ${a.correct ? "✅" : "❌"} Q${i+1}: ${a.sentence}
+    </div>`
+  ).join("");
+
+  // Show the screen
+  ss.style.display = "flex";
+
+  // Character reactions
+  lenaEl.src = score >= 4 ? "char_rice_pose_success.png" : "char_rice_pose_disappointment.png";
+  taroEl.src = score >= 4 ? "char_taro_success.png" : "char_taro_disappointment.png";
+  lenaEl.style.display = "block";
+  taroEl.style.display = "block";
+
+  // 1. Create the button dynamically so it only appears once
+  // Check if button already exists to prevent duplicates
+  if(!document.getElementById("dynamic-next-btn")) {
+      const nextBtn = document.createElement("button");
+      nextBtn.id = "dynamic-next-btn";
+      nextBtn.textContent = "CONTINUE TO MODULE 2 →";
+      
+      // Apply your red button style
+      nextBtn.style.marginTop = "20px";
+      nextBtn.style.padding = "14px 44px";
+      nextBtn.style.backgroundColor = "#e94560";
+      nextBtn.style.color = "white";
+      nextBtn.style.border = "none";
+      nextBtn.style.borderRadius = "8px";
+      nextBtn.style.fontSize = "1.1em";
+      nextBtn.style.fontWeight = "800";
+      nextBtn.style.cursor = "pointer";
+      nextBtn.style.fontFamily = "'Nunito', sans-serif";
+      nextBtn.style.boxShadow = "0 4px 18px rgba(233,69,96,0.4)";
+
+      // 2. Link to the exact filename
+      nextBtn.onclick = function() {
+        window.location.href = "module2.html";
+      };
+
+      ss.appendChild(nextBtn);
+  }
+}
+// Keyboard support
+window.onkeydown = (e) => {
+  if (e.key === "Enter" || e.key === " ") {
+    e.preventDefault();
+    if (actPanel.style.display !== "block") handleInput();
+  }
 };
-
-/* --- MODULE 1 LOGIC --- */
-let m1Step = 0;
-let m1CurQ = 0;
-let m1Sel = [null, null, null];
-
-function startM1() {
-    document.getElementById("m1-overlay").style.display = "none";
-    document.getElementById("m1-game-container").style.display = "block";
-    document.getElementById("bgm").play();
-}
-
-function handleM1Dialogue() {
-    const script = [
-        { n:"Lena", t:"Welcome! Let's build some sentences about libraries.", p:"char_rice_pose4.png", s:"lena" },
-        { n:"Taro", t:"I'm ready to learn!", p:"char_taro_pose4.png", s:"taro" },
-        { action:"activity" }
-    ];
-    if(m1Step >= script.length) return;
-    let d = script[m1Step];
-    if(d.action === "activity") {
-        document.getElementById("m1-dialogue-ui").style.display="none";
-        document.getElementById("m1-act-panel").style.display="block";
-        loadM1Q();
-    } else {
-        document.getElementById("m1-name-tag").innerText = d.n;
-        document.getElementById("m1-text").innerText = d.t;
-        document.getElementById("m1-lena").style.display = d.s === "lena" ? "block" : "none";
-        document.getElementById("m1-taro").style.display = d.s === "taro" ? "block" : "none";
-        document.getElementById("m1-" + d.s).src = d.p;
-        m1Step++;
-    }
-}
-
-function loadM1Q() {
-    const q = m1Questions[m1CurQ];
-    m1Sel = [null, null, null];
-    document.getElementById("m1-preview").innerText = "... ... ...";
-    ["col1","col2","col3"].forEach((id, colIdx) => {
-        const colKey = "c" + (colIdx + 1);
-        document.getElementById(id).innerHTML = q[colKey].map((word, i) => 
-            `<button class="word-btn" onclick="selectM1Word(${colIdx}, ${i}, '${word}')">${word}</button>`
-        ).join("");
-    });
-}
-
-function selectM1Word(col, idx, word) {
-    m1Sel[col] = idx;
-    const btns = document.querySelectorAll(`#col${col+1} .word-btn`);
-    btns.forEach((b, i) => b.className = i === idx ? "word-btn selected" : "word-btn");
-    
-    const q = m1Questions[m1CurQ];
-    let s1 = m1Sel[0] !== null ? q.c1[m1Sel[0]] : "...";
-    let s2 = m1Sel[1] !== null ? q.c2[m1Sel[1]] : "...";
-    let s3 = m1Sel[2] !== null ? q.c3[m1Sel[2]] : "...";
-    document.getElementById("m1-preview").innerText = `${s1} ${s2} ${s3}`;
-}
-
-function checkM1() {
-    if(m1Sel.includes(null)) return;
-    document.getElementById("m1-feedback").innerText = "Excellent! Sentence built.";
-    setTimeout(() => {
-        m1CurQ++;
-        if(m1CurQ >= m1Questions.length) {
-            document.getElementById("m1-game-container").style.display="none";
-            document.getElementById("m1-success").style.display="flex";
-        } else {
-            document.getElementById("m1-feedback").innerText = "";
-            loadM1Q();
-        }
-    }, 1500);
-}
-
-/* --- TRANSITION --- */
-function goToModule2() {
-    document.getElementById("m1-container").style.display = "none";
-    document.getElementById("m2-container").style.display = "block";
-}
-
-/* --- MODULE 2 LOGIC --- */
-let m2Step = 0;
-function handleM2Dialogue() {
-    const script = [
-        { n:"Lena", t:"Great work on the sentences. Now, let's test your scanning skills.", p:"char_rice_pose_study.png" },
-        { action: "exercise" }
-    ];
-    if(m2Step >= script.length) return;
-    let d = script[m2Step];
-    if(d.action === "exercise") {
-        document.getElementById("m2-textbox").style.display="none";
-        document.getElementById("m2-char").style.display="none";
-        document.getElementById("m2-exercise").style.display="block";
-        document.getElementById("m2-passage").innerText = m2Data.text;
-    } else {
-        document.getElementById("m2-name").innerText = d.n;
-        document.getElementById("m2-text").innerText = d.t;
-        document.getElementById("m2-char").src = d.p;
-        m2Step++;
-    }
-}
-
-function checkM2() {
-    let score = 0;
-    for(let i=1; i<=7; i++) {
-        let input = document.getElementById("in"+i);
-        if(input.value.toLowerCase().includes(m2Data.keys[i-1])) {
-            input.className = "m2-input correct";
-            score++;
-        } else {
-            input.className = "m2-input wrong";
-        }
-    }
-    document.getElementById("m2-score").innerText = `Score: ${score}/7`;
-    if(score === 7) alert("All correct! Module 2 Complete.");
-}
 </script>
 </body>
 </html>
