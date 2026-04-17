@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Libraries – Module 3: Paragraph Builder</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Fredoka+One&display=swap');
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: #0d0d1a;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    font-family: 'Nunito', sans-serif;
+    overflow: hidden;
+  }
+
+  #game-container {
+    width: 1000px;
+    height: 650px;
+    background: url("bg_library_ext.png") center/cover no-repeat;
+    position: relative;
+    border: 3px solid #3498db;
+    border-radius: 12px;
+    overflow: hidden;
+  }
+
+  /* --- START OVERLAY --- */
+  #start-screen {
+    position: absolute;
+    inset: 0;
+    background: rgba(0,0,0,0.85);
+    z-index: 1000;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    color: white;
+  }
+
+  .start-btn {
+    padding: 15px 40px;
+    font-size: 1.5em;
+    font-family: 'Fredoka One';
+    background: #3498db;
+    color: white;
+    border: none;
+    border-radius: 50px;
+    cursor: pointer;
+    transition: 0.3s;
+  }
+  .start-btn:hover { background: #2980b9; transform: scale(1.05); }
+
+  /* --- STAGE --- */
+  #stage { width: 100%; height: 80%; position: absolute; top: 0; pointer-events: none; }
+  .sprite {
+    height: 85%;
+    position: absolute;
+    bottom: 0;
+    transition: all 0.3s ease;
+  }
+  .pos-left { left: 20px; }
+  .pos-right { right: 20px; }
+
+  /* --- DIALOGUE UI --- */
+  #dialogue-ui {
+    width: 100%;
+    height: 25%;
+    background: rgba(5, 5, 15, 0.95);
+    border-top: 3px solid #3498db;
+    position: absolute;
+    bottom: 0;
+    padding: 20px 40px;
+    cursor: pointer;
+    z-index: 100;
+  }
+  #name-tag {
+    background: #3498db;
+    color: white;
+    padding: 4px 25px;
+    border-radius: 6px;
+    position: absolute;
+    top: -18px;
+    font-weight: 900;
+    font-family: 'Fredoka One', cursive;
+  }
+  #text-box { color: white; font-size: 1.2em; line-height: 1.5; font-weight: 600; }
+
+  /* --- ACTIVITY PANEL --- */
+  #activity-panel {
+    position: absolute;
+    top: 30px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 920px;
+    background: white;
+    border-radius: 15px;
+    padding: 25px;
+    display: none;
+    z-index: 200;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.8);
+    max-height: 580px;
+    overflow-y: auto;
+  }
+
+  table { width: 100%; border-collapse: collapse; margin-bottom: 20px; font-size: 0.9em; color: #333; }
+  th, td { border: 1px solid #ddd; padding: 10px; text-align: left; }
+  th { background-color: #f2f2f2; font-weight: 800; color: #3498db; }
+
+  .question-block { border: 2px solid #3498db; padding: 20px; border-radius: 12px; background: #f9fbff; }
+  .question-text { font-weight: 800; margin-bottom: 15px; color: #2c3e50; font-size: 1.1em; }
+  .options { display: flex; flex-direction: column; gap: 10px; }
+  .opt-btn {
+    padding: 12px 20px;
+    background: white;
+    border: 2px solid #dee2e6;
+    border-radius: 10px;
+    cursor: pointer;
+    font-family: 'Nunito', sans-serif;
+    font-weight: 700;
+    text-align: left;
+  }
+  .opt-btn:hover { border-color: #3498db; background: #f0f7ff; }
+
+  #final-paragraph {
+    background: #eef7ff;
+    padding: 25px;
+    border-radius: 10px;
+    line-height: 1.8;
+    font-size: 1.15em;
+    font-weight: 700;
+    color: #2c3e50;
+    display: none;
+    border-left: 6px solid #27ae60;
+  }
+
+  #next-ex-btn {
+    display: block;
+    margin: 20px auto;
+    padding: 15px 45px;
+    background: #27ae60;
+    color: white;
+    border: none;
+    border-radius: 10px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+</style>
+</head>
+<body>
+
+<audio id="bgMusic" loop>
+  <source src="quiztime.mp3" type="audio/mpeg">
+</audio>
+
+<div id="game-container">
+  <div id="start-screen">
+    <h1 style="font-family:'Fredoka One'; margin-bottom:20px;">Module 3: Writing Practice</h1>
+    <button class="start-btn" onclick="initGame()">START LESSON</button>
+  </div>
+
+  <div id="stage">
+    <img id="lena" class="sprite pos-left" src="char_rice_pose3.png" style="display:none;">
+    <img id="taro" class="sprite pos-right" src="char_taro_pose4.png" style="display:none;">
+  </div>
+
+  <div id="activity-panel">
+    <h2 style="text-align:center; color:#3498db; margin-bottom:15px; font-family:'Fredoka One';">Library Information Sheet</h2>
+    <table id="info-table"></table>
+    <div id="questions-container"></div>
+    <div id="final-paragraph"></div>
+    <button id="next-ex-btn" style="display:none;" onclick="startExercise2()">GO TO EXERCISE 2 →</button>
+  </div>
+
+  <div id="dialogue-ui" onclick="handleInput()">
+    <div id="name-tag">Taro</div>
+    <div id="text-box">Click to begin...</div>
+  </div>
+</div>
+
+<script>
+let step = 0;
+let currentExercise = 1;
+let currentQuestionIndex = 0;
+let canClickDialogue = false;
+
+const textBox = document.getElementById("text-box");
+const nameTag = document.getElementById("name-tag");
+const lena = document.getElementById("lena");
+const taro = document.getElementById("taro");
+const actPanel = document.getElementById("activity-panel");
+const dialogueUI = document.getElementById("dialogue-ui");
+const stage = document.getElementById("stage");
+const bgm = document.getElementById("bgMusic");
+
+function initGame() {
+  document.getElementById("start-screen").style.display = "none";
+  bgm.play().catch(e => console.log("Audio play blocked"));
+  canClickDialogue = true;
+  handleInput();
+}
+
+const script = [
+  { n: "Taro", p: "taro", img: "char_taro_pose4.png", t: "Wait… now I have to WRITE?? No more multiple choice?" },
+  { n: "Lena", p: "lena", img: "char_rice_pose_study.png", t: "Think of it as a puzzle. We're assembling sentences into a full report." },
+  { n: "Lena", p: "lena", img: "char_rice_pose_aha.png", t: "Each sentence has a specific job based on the table facts. Let's focus on grammar!" },
+  { n: "Taro", p: "taro", img: "char_taro_pose3.png", t: "Okay, I'll try. Show me the information sheet." },
+  { action: "startActivity" }
+];
+
+const ex1Data = {
+  table: [ ["Name", "The Jakarta Public Library"], ["Location", "Taman Ismail Marzuki"], ["Books", "Over 100,000"], ["Items", "Biographies, fiction, children's"], ["Facilities", "Reading & Multimedia rooms"], ["Hours", "9:00 a.m. - 5:00 p.m."], ["Extra", "Interesting events"] ],
+  questions: [
+    { q: "1. Introduce the library:", opts: ["The Jakarta Public Library is a three-story library.", "The Jakarta Public Library are a three-story library.", "Jakarta Public Library is a three-story library."], correct: 0 },
+    { q: "2. Describe the location:", opts: ["It located in Taman Ismail Marzuki.", "It is located in Taman Ismail Marzuki, Central Jakarta.", "It is locate at Taman Ismail Marzuki."], correct: 1 },
+    { q: "3. Book count:", opts: ["It has over 100,000 books.", "It have over 100,000 books.", "It having over 100,000 books."], correct: 0 },
+    { q: "4. The collection:", opts: ["The collection includes biographies, fiction, and children’s books.", "The collection include biographies, fiction.", "Collection including many books."], correct: 0 },
+    { q: "5. Facilities:", opts: ["There are many facilities such as reading rooms and multimedia rooms.", "There is many facilities.", "They are many facilities."], correct: 0 },
+    { q: "6. Opening hours:", opts: ["It open from 9:00 a.m. to 5:00 p.m. daily.", "It is open from 9:00 a.m. to 5:00 p.m. daily.", "It opens on 9:00 a.m."], correct: 1 },
+    { q: "7. Closing fact:", opts: ["It also has many interesting events for visitors.", "It also have many interesting events for visitors.", "It also having many interesting events for visitors."], correct: 0 }
+  ],
+  final: "The Jakarta Public Library is a three-story library. It is located in Taman Ismail Marzuki, Central Jakarta. It has over 100,000 books. The collection includes biographies, fiction, and children’s books. There are many facilities such as reading rooms and multimedia rooms. It is open from 9:00 a.m. to 5:00 p.m. daily. It also has many interesting events for visitors."
+};
+
+const ex2Data = {
+  table: [ ["Name", "The Green City Library"], ["Location", "Bandung City Park"], ["Books", "Over 80,000"], ["Items", "Science, Environmental books"], ["Facilities", "Reading garden, Wi-Fi"], ["Hours", "8:30 a.m. - 4:30 p.m."], ["Eco Fact", "Uses solar energy"] ],
+  questions: [
+    { q: "1. Introduce the library:", opts: ["The Green City Library is a modern eco-library.", "The Green City Library are a modern eco-library.", "Green City Library is a modern eco-library."], correct: 0 }, // A
+    { q: "2. Location:", opts: ["It located in Bandung City Park.", "It is located in Bandung City Park, West Java.", "It is locate in Bandung City Park."], correct: 1 }, // B
+    { q: "3. Book count:", opts: ["It has over 80,000 books.", "It have over 80,000 books.", "It having over 80,000 books."], correct: 0 }, // A
+    { q: "4. Collection:", opts: ["The collection include science and environmental book.", "The collection includes science books, environmental books, novels, and magazines.", "Collection includes magazines."], correct: 1 }, // B
+    { q: "5. Facilities:", opts: ["There is many facilities like reading garden.", "They are many facilities.", "There are many facilities such as a reading garden, computer room, and free Wi-Fi."], correct: 2 }, // C
+    { q: "6. Opening hours:", opts: ["It open from 8:30 a.m. to 4:30 p.m. daily.", "It opens on 8:30 a.m. to 4:30 p.m.", "It is open from 8:30 a.m. to 4:30 p.m. daily."], correct: 2 }, // C
+    { q: "7. Eco Fact:", opts: ["One interesting fact are it uses solar energy.", "An interesting fact being it uses solar energy.", "One interesting fact is that it uses solar energy and has many green plants."], correct: 2 } // C
+  ],
+  final: "The Green City Library is a modern eco-library. It is located in Bandung City Park, West Java. It has over 80,000 books. The collection includes science books, environmental books, novels, and magazines. There are many facilities such as a reading garden, computer room, and free Wi-Fi. It is open from 8:30 a.m. to 4:30 p.m. daily. One interesting fact is that it uses solar energy and has many green plants."
+};
+
+function handleInput() {
+  if (!canClickDialogue) return;
+
+  if (step < script.length) {
+    let line = script[step];
+    if (line.action === "startActivity") {
+      canClickDialogue = false;
+      startExercise(1);
+    } else {
+      nameTag.innerText = line.n;
+      textBox.innerText = line.t;
+      if (line.p === "lena") {
+        taro.style.opacity = "0.4"; lena.style.opacity = "1";
+        lena.src = line.img; lena.style.display = "block";
+      } else {
+        lena.style.opacity = "0.4"; taro.style.opacity = "1";
+        taro.src = line.img; taro.style.display = "block";
+      }
+      step++;
+    }
+  }
+}
+
+function startExercise(exNum) {
+  currentExercise = exNum;
+  currentQuestionIndex = 0;
+  dialogueUI.style.display = "none";
+  stage.style.display = "none";
+  
+  const data = exNum === 1 ? ex1Data : ex2Data;
+  actPanel.style.display = "block";
+  document.getElementById("questions-container").style.display = "block";
+  document.getElementById("final-paragraph").style.display = "none";
+  document.getElementById("next-ex-btn").style.display = "none";
+
+  let tableHtml = `<tr><th>Category</th><th>Information</th></tr>`;
+  data.table.forEach(row => {
+    tableHtml += `<tr><td><b>${row[0]}</b></td><td>${row[1]}</td></tr>`;
+  });
+  document.getElementById("info-table").innerHTML = tableHtml;
+
+  renderCurrentQuestion();
+}
+
+function renderCurrentQuestion() {
+  const data = currentExercise === 1 ? ex1Data : ex2Data;
+  const q = data.questions[currentQuestionIndex];
+  
+  let qHtml = `
+    <div class="question-block">
+      <div class="question-text" style="color:#3498db">Step ${currentQuestionIndex + 1} of 7</div>
+      <div class="question-text">${q.q}</div>
+      <div class="options">
+        ${q.opts.map((opt, oi) => `<button class="opt-btn" onclick="handleChoice(${oi})">${String.fromCharCode(65 + oi)}. ${opt}</button>`).join('')}
+      </div>
+    </div>`;
+  document.getElementById("questions-container").innerHTML = qHtml;
+}
+
+function handleChoice(oIdx) {
+  const data = currentExercise === 1 ? ex1Data : ex2Data;
+  if (oIdx === data.questions[currentQuestionIndex].correct) {
+    if (currentQuestionIndex < 6) {
+      currentQuestionIndex++;
+      renderCurrentQuestion();
+    } else {
+      showFinalParagraph();
+    }
+  } else {
+    alert("Incorrect grammar. Look at the table and try again!");
+  }
+}
+
+function showFinalParagraph() {
+  const data = currentExercise === 1 ? ex1Data : ex2Data;
+  document.getElementById("questions-container").style.display = "none";
+  const para = document.getElementById("final-paragraph");
+  para.style.display = "block";
+  para.innerText = data.final;
+
+  dialogueUI.style.display = "block";
+  stage.style.display = "block";
+
+  if (currentExercise === 1) {
+    document.getElementById("next-ex-btn").style.display = "block";
+    nameTag.innerText = "Lena";
+    textBox.innerText = "Fantastic. Ready for Exercise 2? Click the button above to continue.";
+    lena.src = "char_rice_pose_success.png";
+  } else {
+    nameTag.innerText = "Taro";
+    textBox.innerText = "We're done! That wasn't so bad. I'm starting to like this eco-library idea.";
+    taro.src = "char_taro_success.png";
+    setTimeout(showSummary, 4000);
+  }
+}
+
+function startExercise2() {
+  startExercise(2);
+}
+
+function showSummary() {
+  actPanel.innerHTML = `
+    <h2 style="text-align:center; color:#27ae60; font-family:'Fredoka One';">Module 3 Complete!</h2>
+    <p style="text-align:center; margin-top:20px; font-weight:700;">You've mastered library paragraph building!</p>
+    <div style="margin:20px; padding:15px; background:#f0f7ff; border-radius:10px;">
+        • Used correct grammar for locations<br>
+        • Matched data from tables to sentences<br>
+        • Formed cohesive paragraphs
+    </div>
+    <button onclick="location.reload()" style="display:block; margin:20px auto; padding:12px 30px; cursor:pointer;">RESTART MODULE</button>
+  `;
+  nameTag.innerText = "System";
+  textBox.innerText = "Module finished.";
+}
+</script>
+</body>
+</html>

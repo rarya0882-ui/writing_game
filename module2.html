@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>TOEFL Practice - National Library</title>
+<style>
+
+#next-module-btn {
+    display: none;
+    margin-top: 15px;
+    background: #27ae60;
+    padding: 15px 30px;
+}
+
+
+    body { margin:0; font-family: Arial; background:#000; color:white; overflow: hidden; }
+    #bg { position:fixed; width:100%; height:100%; object-fit:cover; z-index:-1; opacity: 0.7; }
+    
+    /* Character Styling */
+    #char { 
+        position:fixed; bottom:120px; left:50%; transform:translateX(-50%); 
+        height:400px; z-index: 5; transition: opacity 0.3s;
+    }
+
+    #textbox { 
+        position:fixed; bottom:0; width:100%; background:rgba(0,0,0,0.85); 
+        padding:25px; cursor:pointer; min-height:120px; box-sizing:border-box; 
+        border-top: 3px solid #3498db; z-index: 10; 
+    }
+    #name { font-weight:bold; color: #ffd700; font-size: 1.2em; margin-bottom:8px; }
+    
+    #exercise { 
+        position:fixed; top:0; left:0; width:100%; height:100%; 
+        background:#f4f4f4; color:black; display:none; padding:30px; 
+        overflow:auto; box-sizing:border-box; z-index: 20;
+    }
+    .container { display:flex; gap:30px; max-width: 1200px; margin: auto; }
+    .content-box { flex:1.5; }
+    
+    #image-viewer { flex:1; text-align:center; background:#ddd; padding:15px; border-radius:10px; cursor:pointer; border: 2px dashed #999; }
+    #lib-img { max-width:100%; height: auto; border-radius:5px; }
+    
+    #reading { background:white; padding:20px; border-radius:8px; margin-bottom:20px; line-height:1.6; color: #333; }
+    input { width:100%; margin-bottom:12px; padding:12px; border:1px solid #ccc; border-radius:4px; box-sizing: border-box; }
+    .correct { border:2px solid #27ae60 !important; background:#eafaf1; }
+    .wrong { border:2px solid #e74c3c !important; background:#fdedec; }
+    
+    button { padding:15px 40px; cursor:pointer; background:#3498db; border:none; color:white; font-weight:bold; border-radius:5px; }
+    #result { margin-top: 15px; font-weight: bold; }
+</style>
+</head>
+<body onkeydown="handleGlobalKey(event)">
+
+<img id="bg" src="library_bg.jpg">
+<img id="char" src="char_taro_pose4.png">
+
+<div id="textbox" onclick="nextDialogue()">
+    <div id="name">System</div>
+    <div id="text">Click to begin...</div>
+</div>
+
+<div id="exercise">
+    <h2 id="actTitle">Activity 1</h2>
+    <div class="container">
+        <div class="content-box">
+            <div id="reading"></div>
+            <input id="nameInput" placeholder="Name of Library">
+            <input id="locationInput" placeholder="Location">
+            <input id="sizeInput" placeholder="Size (Floors/Height)">
+            <input id="typesInput" placeholder="Collections">
+            <input id="facilitiesInput" placeholder="Facilities">
+            <input id="hoursInput" placeholder="Opening Hours">
+            <input id="factInput" placeholder="Interesting Fact / Cost">
+            <button onclick="submitA()">Check Answers</button>
+<button onclick="submitA()">Check Answers</button>
+<button id="next-module-btn" onclick="window.location.href='module3.html'">START MODULE 3 →</button>
+<p id="result"></p>
+            <p id="result"></p>
+        </div>
+        <div id="image-viewer" onclick="nextImage()">
+            <img id="lib-img" src="">
+            <p><small style="color: #666;">Click image or press any key to cycle photos</small></p>
+        </div>
+    </div>
+</div>
+
+<audio id="bgm" src="castle.mp3" loop></audio>
+
+<script>
+let currentActivity = 1;
+let dialogueStep = 0;
+let imgStep = 0;
+let bgmStarted = false;
+const libImages = [];
+
+const activityData = {
+    1: {
+        title: "Activity 1: National Library of Indonesia",
+        passage: `The National Library of Indonesia is located on Jalan Medan Merdeka Selatan, Jakarta. The building is 126 meters tall and has 24 floors. People say that it is the tallest library in the world. This library holds more than 2.6 million books. The collection includes ancient texts, historic photos and maps. In the entrance hall, a giant bookshelf welcomes visitors. The library has many good facilities and services. There are special zones for kids and elderly people. Discussion rooms, a mini theater and Wi-Fi connection are available for visitors to use and enjoy. On every floor, friendly library staff members are ready to help. In addition, there are services for visitors with special needs. The National Library is open for everyone from Monday to Friday from 8:00 a.m. to 4:00 p.m. The best part of this library is: Membership is free!`,
+        images: ["lib_national_ext.jpg", "lib_national_int.jpg", "lib_jakarta_ext.jpg", "lib_school.jpg"],
+        checks: [
+            { id: "nameInput", keys: ["national library"] },
+            { id: "locationInput", keys: ["jakarta", "medan merdeka"] },
+            { id: "sizeInput", keys: ["24", "126"] },
+            { id: "typesInput", keys: ["texts", "photos", "maps"] },
+            { id: "facilitiesInput", keys: ["discussion", "theater", "wifi", "wi-fi"] },
+            { id: "hoursInput", keys: ["8", "4"] },
+            { id: "factInput", keys: ["free"] }
+        ]
+    },
+    2: {
+        title: "Activity 2: Seattle Central Library",
+        passage: `<p>The Seattle Central Library is a famous public library in the United States.</p>
+                  <p>It is located in downtown Seattle, Washington, and is known for its modern and unique design.</p>
+                  <p>The building has 11 floors and large glass walls that make it look very futuristic.</p>
+                  <p>This library has more than 1.5 million books and digital materials.</p>
+                  <p>The collection includes novels, research journals, e-books, and multimedia resources.</p>
+                  <p>Visitors can enjoy many facilities such as computer areas, meeting rooms, and a large reading space.</p>
+                  <p>There is also a special “Book Spiral” where books are arranged in a continuous path across floors.</p>
+                  <p>The library offers free internet access and helpful staff to assist visitors.</p>
+                  <p>It is open every day from 10:00 a.m. to 6:00 p.m., except on public holidays.</p>
+                  <p>One interesting fact about this library is its eco-friendly design, which helps reduce energy use.</p>`,
+        images: ["library_ex2_img1.jpg", "library_ex2_img2.jpg", "library_ex2_img3.jpg", "library_ex2_img4.jpg"],
+        checks: [
+            { id: "nameInput", keys: ["seattle central"] },
+            { id: "locationInput", keys: ["seattle", "washington"] },
+            { id: "sizeInput", keys: ["11", "glass walls"] },
+            { id: "typesInput", keys: ["novels", "journals", "e-books", "multimedia"] },
+            { id: "facilitiesInput", keys: ["computer", "meeting rooms", "reading space", "internet"] },
+            { id: "hoursInput", keys: ["10", "6"] },
+            { id: "factInput", keys: ["eco-friendly", "energy", "book spiral"] }
+        ]
+    }
+};
+
+const dialogue = [
+    {name: "Taro", pose: "char_taro_pose4.png", text: "Whoa… this place is huge!"},
+    {name: "Taro", pose: "char_taro_disappointment.png", text: "Do I have to read the whole thing?"},
+    {name: "Lena", pose: "char_rice_pose_study.png", text: "No. Focus! Use scanning to find keywords and numbers."},
+    {name: "SYSTEM", action: "startExercise"}
+];
+
+function nextDialogue() {
+    if (!bgmStarted) {
+        document.getElementById("bgm").play().catch(e => console.log("Music blocked"));
+        bgmStarted = true;
+    }
+
+    if (dialogueStep >= dialogue.length) return;
+    let d = dialogue[dialogueStep];
+
+    if (d.action === "startExercise") {
+        setupExercise(1);
+    } else {
+        document.getElementById("name").innerText = d.name;
+        document.getElementById("text").innerText = d.text;
+        document.getElementById("char").src = d.pose; // Updates character image
+        dialogueStep++;
+    }
+}
+
+function setupExercise(actNum) {
+    currentActivity = actNum;
+    let data = activityData[actNum];
+    
+    document.getElementById("textbox").style.display = "none";
+    document.getElementById("char").style.display = "none"; // Hide character during exercise
+    document.getElementById("exercise").style.display = "block";
+    
+    document.getElementById("actTitle").innerText = data.title;
+    document.getElementById("reading").innerHTML = data.passage;
+    
+    libImages.length = 0;
+    libImages.push(...data.images);
+    imgStep = 0;
+    document.getElementById("lib-img").src = libImages[0];
+
+    const ids = ["nameInput", "locationInput", "sizeInput", "typesInput", "facilitiesInput", "hoursInput", "factInput"];
+    ids.forEach(id => {
+        let el = document.getElementById(id);
+        el.value = "";
+        el.className = "";
+    });
+    document.getElementById("result").innerText = "";
+}
+
+function nextImage() {
+    if (libImages.length === 0) return;
+    imgStep = (imgStep + 1) % libImages.length;
+    document.getElementById("lib-img").src = libImages[imgStep];
+}
+
+function handleGlobalKey(e) {
+    if (document.getElementById("exercise").style.display === "block") {
+        if (e.target.tagName !== "INPUT") nextImage();
+    } else {
+        nextDialogue();
+    }
+}
+
+function submitA() {
+    let correctCount = 0;
+    let data = activityData[currentActivity];
+
+    data.checks.forEach(item => {
+        let el = document.getElementById(item.id);
+        let val = el.value.toLowerCase();
+        let isCorrect = item.keys.some(k => val.includes(k.toLowerCase()));
+
+        if (isCorrect) {
+            el.className = "correct";
+            correctCount++;
+        } else {
+            el.className = "wrong";
+        }
+    });
+
+    if (correctCount === 7) {
+        document.getElementById("result").innerHTML = "<span style='color:green'>Correct! 7/7</span>";
+        setTimeout(() => {
+            if (currentActivity === 1) {
+                // Return to dialogue briefly before Act 2
+                document.getElementById("exercise").style.display = "none";
+                document.getElementById("textbox").style.display = "block";
+                document.getElementById("char").style.display = "block";
+                document.getElementById("char").src = "char_rice_pose_success.png";
+                document.getElementById("name").innerText = "Lena";
+                document.getElementById("text").innerText = "Not bad. Now let's try a different library. Click to continue.";
+                
+                // Add a hidden system action to start Act 2 on next click
+                dialogue.push({name: "SYSTEM", action: "startExercise2"});
+                dialogueStep = dialogue.length - 1;
+           } else {
+    // Hide the exercise and show the characters for a final wrap-up
+    document.getElementById("exercise").style.display = "none";
+    document.getElementById("textbox").style.display = "block";
+    document.getElementById("char").style.display = "block";
+    
+    // Character reactions
+    document.getElementById("char").src = "char_taro_success.png";
+    document.getElementById("name").innerText = "Taro";
+    document.getElementById("text").innerText = "I've scanned all the facts! I'm ready for the next challenge.";
+    
+    // Show the transition button back in the exercise panel for when they return
+    // or simply provide a way to move to the next file.
+    document.getElementById("exercise").style.display = "block"; 
+    document.getElementById("next-module-btn").style.display = "inline-block";
+    document.querySelector("button[onclick='submitA()']").style.display = "none";
+    document.getElementById("result").innerHTML = "<span style='color:green'>Module 2 Complete!</span>";
+}
+
+
+        }, 1500);
+    } else {
+        document.getElementById("result").innerHTML = "<span style='color:red'>Incorrect. Scan the text again!</span>";
+    }
+}
+
+// Intercept the special next click for Act 2
+const originalNext = nextDialogue;
+nextDialogue = function() {
+    if (dialogueStep < dialogue.length && dialogue[dialogueStep].action === "startExercise2") {
+        setupExercise(2);
+    } else {
+        originalNext();
+    }
+};
+</script>
+</body>
+</html>

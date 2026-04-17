@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Combined Library Modules</title>
+<style>
+    @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Fredoka+One&display=swap');
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+        background: #0d0d1a;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+        font-family: 'Nunito', sans-serif;
+        overflow: hidden;
+    }
+
+    /* --- MODULE 1 WRAPPER (1000x650) --- */
+    #m1-container, #m2-container {
+        position: relative;
+        width: 1000px;
+        height: 650px;
+        border-radius: 12px;
+        overflow: hidden;
+    }
+
+    #m2-container { display: none; background: #000; }
+
+    /* --- MODULE 1 SPECIFIC CSS (Preserving Column Frames) --- */
+    #m1-game-container {
+        width: 100%; height: 100%;
+        background: url("bg_library_ext.png") center/cover no-repeat;
+        position: relative; border: 3px solid #e94560; display: none;
+    }
+
+    #m1-overlay {
+        position: absolute; inset: 0; z-index: 500;
+        background: linear-gradient(135deg, #1a1a2e 0%, #0f3460 100%);
+        display: flex; flex-direction: column; justify-content: center; align-items: center; color: white;
+    }
+
+    .m1-sprite { position: absolute; bottom: 0; height: 85%; display: none; z-index: 5; }
+    .m1-left { left: -50px; } .m1-right { right: -50px; }
+
+    #m1-dialogue-ui {
+        position: absolute; bottom: 0; width: 100%; height: 22%;
+        background: rgba(5,5,15,0.95); border-top: 3px solid #e94560;
+        padding: 20px 40px; z-index: 10;
+    }
+
+    #m1-name-tag {
+        position: absolute; top: -18px; left: 40px;
+        background: #e94560; color: white; padding: 4px 25px;
+        border-radius: 6px; font-weight: 900;
+    }
+
+    /* Column Styles for Sentence Builder */
+    #m1-act-panel {
+        position: absolute; top: 60px; left: 50%; transform: translateX(-50%);
+        width: 800px; background: white; border-radius: 15px; padding: 20px;
+        display: none; z-index: 100; color: black;
+    }
+
+    .word-grid { display: flex; gap: 15px; margin-top: 15px; }
+    .c-col { flex: 1; background: #f8f9fa; border: 2px solid #dee2e6; border-radius: 10px; padding: 10px; }
+    .col-label { font-size: 0.75em; font-weight: 800; color: #adb5bd; text-transform: uppercase; margin-bottom: 8px; text-align: center; }
+    .word-btn { 
+        width: 100%; padding: 10px; margin-bottom: 8px; border: 2px solid #e9ecef;
+        background: white; border-radius: 8px; cursor: pointer; font-weight: 700;
+    }
+    .word-btn.selected { background: #e94560; color: white; border-color: #e94560; }
+
+    /* --- MODULE 2 SPECIFIC CSS (Passage View) --- */
+    #m2-char { position: absolute; bottom: 120px; left: 50%; transform: translateX(-50%); height: 400px; z-index: 5; }
+    #m2-textbox { 
+        position: absolute; bottom: 0; width: 100%; background: rgba(0,0,0,0.85); 
+        padding: 25px; cursor: pointer; min-height: 120px; border-top: 3px solid #3498db; z-index: 10; 
+    }
+    #m2-exercise { 
+        position: absolute; inset: 0; background: #f4f4f4; color: black; 
+        display: none; padding: 30px; overflow: hidden; z-index: 20; 
+    }
+    .m2-flex { display: flex; gap: 20px; height: 90%; }
+    .m2-reading-scroll { 
+        flex: 1.5; background: white; padding: 20px; border-radius: 8px;
+        overflow-y: auto; height: 100%; border: 1px solid #ddd; line-height: 1.6;
+    }
+    .m2-input-area { flex: 1; overflow-y: auto; padding-right: 10px; }
+    .m2-input { width: 100%; margin-bottom: 10px; padding: 10px; border: 1px solid #ccc; border-radius: 4px; }
+    .correct { border: 2px solid #27ae60 !important; background: #eafaf1; }
+    .wrong { border: 2px solid #e74c3c !important; background: #fdedec; }
+</style>
+</head>
+<body>
+
+    <div id="m1-container">
+        <div id="m1-overlay">
+            <h1 style="font-family:'Fredoka One'; font-size: 3em; color:#e94560;">MODULE 1</h1>
+            <p style="margin-bottom:20px; font-weight:bold;">Sentence Builder Activity</p>
+            <button onclick="startM1()" style="padding:15px 40px; background:#e94560; color:white; border:none; border-radius:8px; cursor:pointer; font-weight:900;">START MODULE 1</button>
+        </div>
+
+        <div id="m1-game-container" onclick="handleM1Dialogue()">
+            <img id="m1-lena" class="m1-sprite m1-left" src="char_rice_pose4.png">
+            <img id="m1-taro" class="m1-sprite m1-right" src="char_taro_pose4.png">
+            
+            <div id="m1-act-panel" onclick="event.stopPropagation()">
+                <div id="m1-preview" style="background:#f1f3f5; padding:15px; border-radius:8px; text-align:center; font-weight:800; font-size:1.2em;">Click words below...</div>
+                <div class="word-grid">
+                    <div class="c-col"><div class="col-label">Subject</div><div id="col1"></div></div>
+                    <div class="c-col"><div class="col-label">Verb</div><div id="col2"></div></div>
+                    <div class="c-col"><div class="col-label">Object</div><div id="col3"></div></div>
+                </div>
+                <button onclick="checkM1()" style="margin-top:15px; width:100%; padding:12px; background:#e94560; color:white; border:none; border-radius:8px; font-weight:800; cursor:pointer;">CHECK SENTENCE</button>
+                <p id="m1-feedback" style="text-align:center; margin-top:10px; font-weight:bold;"></p>
+            </div>
+
+            <div id="m1-dialogue-ui">
+                <div id="m1-name-tag">System</div>
+                <div id="m1-text" style="color:white; font-size:1.1em;">Click to continue...</div>
+            </div>
+        </div>
+
+        <div id="m1-success" style="position:absolute; inset:0; background:#1a1a2e; display:none; flex-direction:column; justify-content:center; align-items:center; z-index:600; color:white;">
+            <h1 style="color:#e94560;">Activity Complete!</h1>
+            <button onclick="goToModule2()" style="margin-top:20px; padding:15px 40px; background:#e94560; color:white; border:none; border-radius:8px; cursor:pointer; font-weight:900;">NEXT MODULE →</button>
+        </div>
+    </div>
+
+    <div id="m2-container">
+        <img id="m2-bg" src="library_bg.jpg" style="position:absolute; width:100%; height:100%; object-fit:cover; z-index:1;">
+        <img id="m2-char" src="char_taro_pose4.png">
+        
+        <div id="m2-textbox" onclick="handleM2Dialogue()">
+            <div id="m2-name" style="font-weight:bold; color: #ffd700; margin-bottom:5px;">Taro</div>
+            <div id="m2-text" style="color:white;">Welcome to Module 2. Let's practice reading!</div>
+        </div>
+
+        <div id="m2-exercise">
+            <h2 id="m2-title" style="margin-bottom:10px;">Reading Activity</h2>
+            <div class="m2-flex">
+                <div class="m2-reading-scroll" id="m2-passage">
+                    </div>
+                <div class="m2-input-area">
+                    <input id="in1" class="m2-input" placeholder="Name of Library">
+                    <input id="in2" class="m2-input" placeholder="Location">
+                    <input id="in3" class="m2-input" placeholder="Size">
+                    <input id="in4" class="m2-input" placeholder="Collections">
+                    <input id="in5" class="m2-input" placeholder="Facilities">
+                    <input id="in6" class="m2-input" placeholder="Opening Hours">
+                    <input id="in7" class="m2-input" placeholder="Cost">
+                    <button onclick="checkM2()" style="width:100%; padding:12px; background:#3498db; color:white; border:none; border-radius:8px; cursor:pointer; font-weight:800;">SUBMIT ANSWERS</button>
+                    <p id="m2-score" style="margin-top:10px; font-weight:bold;"></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <audio id="bgm" src="castle.mp3" loop></audio>
+
+<script>
+/* --- DATA --- */
+const m1Questions = [
+    { c1:["The National Library"], c2:["is located"], c3:["in Jakarta"], ans:[0,0,0] },
+    { c1:["The building"], c2:["has"], c3:["24 floors"], ans:[0,0,0] }
+];
+
+const m2Data = {
+    title: "National Library of Indonesia",
+    text: "The National Library of Indonesia is located on Jalan Medan Merdeka Selatan, Jakarta. The building is 126 meters tall and has 24 floors. People say that it is the tallest library in the world. This library holds more than 2.6 million books. The collection includes ancient texts, historic photos and maps. In the entrance hall, a giant bookshelf welcomes visitors. The library has many good facilities and services. There are special zones for kids and elderly people. Discussion rooms, a mini theater and Wi-Fi connection are available for visitors to use and enjoy. On every floor, friendly library staff members are ready to help. In addition, there are services for visitors with special needs. The National Library is open for everyone from Monday to Friday from 8:00 a.m. to 4:00 p.m. The best part of this library is: Membership is free!",
+    keys: ["national library", "jakarta", "24", "texts", "wifi", "8", "free"]
+};
+
+/* --- MODULE 1 LOGIC --- */
+let m1Step = 0;
+let m1CurQ = 0;
+let m1Sel = [null, null, null];
+
+function startM1() {
+    document.getElementById("m1-overlay").style.display = "none";
+    document.getElementById("m1-game-container").style.display = "block";
+    document.getElementById("bgm").play();
+}
+
+function handleM1Dialogue() {
+    const script = [
+        { n:"Lena", t:"Welcome! Let's build some sentences about libraries.", p:"char_rice_pose4.png", s:"lena" },
+        { n:"Taro", t:"I'm ready to learn!", p:"char_taro_pose4.png", s:"taro" },
+        { action:"activity" }
+    ];
+    if(m1Step >= script.length) return;
+    let d = script[m1Step];
+    if(d.action === "activity") {
+        document.getElementById("m1-dialogue-ui").style.display="none";
+        document.getElementById("m1-act-panel").style.display="block";
+        loadM1Q();
+    } else {
+        document.getElementById("m1-name-tag").innerText = d.n;
+        document.getElementById("m1-text").innerText = d.t;
+        document.getElementById("m1-lena").style.display = d.s === "lena" ? "block" : "none";
+        document.getElementById("m1-taro").style.display = d.s === "taro" ? "block" : "none";
+        document.getElementById("m1-" + d.s).src = d.p;
+        m1Step++;
+    }
+}
+
+function loadM1Q() {
+    const q = m1Questions[m1CurQ];
+    m1Sel = [null, null, null];
+    document.getElementById("m1-preview").innerText = "... ... ...";
+    ["col1","col2","col3"].forEach((id, colIdx) => {
+        const colKey = "c" + (colIdx + 1);
+        document.getElementById(id).innerHTML = q[colKey].map((word, i) => 
+            `<button class="word-btn" onclick="selectM1Word(${colIdx}, ${i}, '${word}')">${word}</button>`
+        ).join("");
+    });
+}
+
+function selectM1Word(col, idx, word) {
+    m1Sel[col] = idx;
+    const btns = document.querySelectorAll(`#col${col+1} .word-btn`);
+    btns.forEach((b, i) => b.className = i === idx ? "word-btn selected" : "word-btn");
+    
+    const q = m1Questions[m1CurQ];
+    let s1 = m1Sel[0] !== null ? q.c1[m1Sel[0]] : "...";
+    let s2 = m1Sel[1] !== null ? q.c2[m1Sel[1]] : "...";
+    let s3 = m1Sel[2] !== null ? q.c3[m1Sel[2]] : "...";
+    document.getElementById("m1-preview").innerText = `${s1} ${s2} ${s3}`;
+}
+
+function checkM1() {
+    if(m1Sel.includes(null)) return;
+    document.getElementById("m1-feedback").innerText = "Excellent! Sentence built.";
+    setTimeout(() => {
+        m1CurQ++;
+        if(m1CurQ >= m1Questions.length) {
+            document.getElementById("m1-game-container").style.display="none";
+            document.getElementById("m1-success").style.display="flex";
+        } else {
+            document.getElementById("m1-feedback").innerText = "";
+            loadM1Q();
+        }
+    }, 1500);
+}
+
+/* --- TRANSITION --- */
+function goToModule2() {
+    document.getElementById("m1-container").style.display = "none";
+    document.getElementById("m2-container").style.display = "block";
+}
+
+/* --- MODULE 2 LOGIC --- */
+let m2Step = 0;
+function handleM2Dialogue() {
+    const script = [
+        { n:"Lena", t:"Great work on the sentences. Now, let's test your scanning skills.", p:"char_rice_pose_study.png" },
+        { action: "exercise" }
+    ];
+    if(m2Step >= script.length) return;
+    let d = script[m2Step];
+    if(d.action === "exercise") {
+        document.getElementById("m2-textbox").style.display="none";
+        document.getElementById("m2-char").style.display="none";
+        document.getElementById("m2-exercise").style.display="block";
+        document.getElementById("m2-passage").innerText = m2Data.text;
+    } else {
+        document.getElementById("m2-name").innerText = d.n;
+        document.getElementById("m2-text").innerText = d.t;
+        document.getElementById("m2-char").src = d.p;
+        m2Step++;
+    }
+}
+
+function checkM2() {
+    let score = 0;
+    for(let i=1; i<=7; i++) {
+        let input = document.getElementById("in"+i);
+        if(input.value.toLowerCase().includes(m2Data.keys[i-1])) {
+            input.className = "m2-input correct";
+            score++;
+        } else {
+            input.className = "m2-input wrong";
+        }
+    }
+    document.getElementById("m2-score").innerText = `Score: ${score}/7`;
+    if(score === 7) alert("All correct! Module 2 Complete.");
+}
+</script>
+</body>
+</html>
